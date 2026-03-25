@@ -1,28 +1,35 @@
-#!/usr/bin/env bash
-# install.sh - Build and install go-build-context as a system tool on Ubuntu
+#!/bin/bash
+
 set -e
 
-BINARY_NAME="go-build-context"
-INSTALL_DIR="/usr/local/bin"
+echo "🚀 Installing go-build-context..."
 
-echo "==> Checking for Go..."
-if ! command -v go &>/dev/null; then
-    echo "Go not found. Installing Go..."
-    sudo apt-get update -q
-    sudo apt-get install -y golang-go
+# Check if Go is installed
+if ! command -v go &> /dev/null; then
+    echo "❌ Go is not installed. Please install Go first."
+    echo "Visit: https://golang.org/doc/install"
+    exit 1
 fi
 
-echo "==> Go version: $(go version)"
+echo "✅ Go found: $(go version)"
 
-echo "==> Building $BINARY_NAME..."
-go build -ldflags="-s -w" -o "$BINARY_NAME" .
+# Build go-build-context from root main.go
+echo "📦 Building go-build-context..."
+go build -o go-build-context .
 
-echo "==> Installing to $INSTALL_DIR/$BINARY_NAME (requires sudo)..."
-sudo mv "$BINARY_NAME" "$INSTALL_DIR/$BINARY_NAME"
-sudo chmod +x "$INSTALL_DIR/$BINARY_NAME"
+# Install to /usr/local/bin (requires sudo)
+echo "📥 Installing to /usr/local/bin..."
+sudo mv go-build-context /usr/local/bin/
 
+# Make executable
+sudo chmod +x /usr/local/bin/go-build-context
+
+echo "✅ Installation complete!"
 echo ""
-echo "✅ Installed! Try it:"
-echo "   go-build-context --root . --output context.txt"
-echo "   go-build-context --root ./myproject --include '*.go,*.md'"
-echo "   go-build-context --help"
+echo "Usage:"
+echo "  go-build-context /path/to/project"
+echo "  go-build-context -convert file.pptx"
+echo "  go-build-context -auto-convert -o context.txt ."
+echo ""
+echo "For more information, run:"
+echo "  go-build-context -h"
